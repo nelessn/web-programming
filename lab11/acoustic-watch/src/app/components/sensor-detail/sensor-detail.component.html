@@ -1,0 +1,18 @@
+<a routerLink="/dashboard" class="back-link">← Назад до дашборду</a>
+
+@if (sensor(); as s) {
+    <section class="detail-card">
+        <h1>{{ s.name }}</h1>
+        <p>ID: <strong>{{ s.id }}</strong></p>
+        <p>Район: <strong>{{ s.district }}</strong></p>
+        <p>Рівень шуму: <strong>{{ s.noiseLevel }} дБ</strong></p>
+        <p>Статус: <strong>{{ s.status }}</strong></p>
+
+        <button type="button" (click)="toggleStatus()">Змінити статус</button>
+    </section>
+} @else {
+    <section class="detail-card">
+        <h1>Датчик не знайдено</h1>
+        <p>Запис з ID <strong>{{ id() }}</strong> відсутній у списку.</p>
+    </section>
+}

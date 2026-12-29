@@ -1,0 +1,49 @@
+<h1>Акустична варта</h1>
+<p class="subtitle">Список датчиків міського шуму</p>
+
+<section class="stats">
+    <div class="stat-box">
+        <span>Всього датчиків</span>
+        <strong>{{ sensors().length }}</strong>
+    </div>
+    <div class="stat-box">
+        <span>Активних</span>
+        <strong>{{ activeCount() }}</strong>
+    </div>
+    <div class="stat-box">
+        <span>Середній шум</span>
+        <strong>{{ averageNoise() }} дБ</strong>
+    </div>
+</section>
+
+<form class="sensor-form" (ngSubmit)="addSensor()">
+    <input type="text" placeholder="Назва датчика" [(ngModel)]="newName" name="name" required>
+    <input type="text" placeholder="Район" [(ngModel)]="newDistrict" name="district" required>
+    <input type="number" placeholder="Рівень шуму, дБ" [(ngModel)]="newNoiseLevel" name="noiseLevel" required>
+    <button type="submit">Додати датчик</button>
+</form>
+
+<section class="sensor-list">
+    @for (sensor of sensors(); track sensor.id) {
+        <article class="sensor-card" [class.inactive]="sensor.status === 'inactive'">
+            <h3>
+                <a [routerLink]="['/sensors', sensor.id]">{{ sensor.name }}</a>
+            </h3>
+            <p>Район: {{ sensor.district }}</p>
+            <p>Рівень шуму: {{ sensor.noiseLevel }} дБ</p>
+            <p>Статус: <strong>{{ sensor.status }}</strong></p>
+
+            <div class="actions">
+                <button type="button" (click)="toggleStatus(sensor.id)">
+                    Змінити статус
+                </button>
+                <a class="details-link" [routerLink]="['/sensors', sensor.id]">Деталі</a>
+                <button type="button" class="delete-button" (click)="deleteSensor(sensor.id)">
+                    Видалити
+                </button>
+            </div>
+        </article>
+    } @empty {
+        <p>Датчиків поки немає.</p>
+    }
+</section>

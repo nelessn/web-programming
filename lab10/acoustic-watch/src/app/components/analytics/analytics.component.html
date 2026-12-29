@@ -1,0 +1,23 @@
+<h1>Аналітика шуму</h1>
+<p class="subtitle">Порівняння з порогом попередження ({{ settings().warningThresholdDb }} дБ)</p>
+
+<section class="summary">
+    <div class="box">
+        <span>Середній рівень</span>
+        <strong>{{ averageNoise() }} дБ</strong>
+    </div>
+    <div class="box">
+        <span>Перевищують поріг</span>
+        <strong>{{ exceedingSensors().length }}</strong>
+    </div>
+</section>
+
+<section class="list">
+    @for (sensor of sensors(); track sensor.id) {
+        <div class="row" [class.alert]="sensor.noiseLevel >= settings().warningThresholdDb">
+            <a [routerLink]="['/sensors', sensor.id]">{{ sensor.name }}</a>
+            <span>{{ sensor.district }}</span>
+            <strong>{{ sensor.noiseLevel }} дБ</strong>
+        </div>
+    }
+</section>

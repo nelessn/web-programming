@@ -1,0 +1,54 @@
+:host {
+    display: block;
+    font-family: Arial, sans-serif;
+    color: #1f2937;
+    background: #f8fafc;
+    min-height: 100vh;
+}
+
+.topbar {
+    background: #ffffff;
+    border-bottom: 1px solid #d0d5dd;
+}
+
+.topbar-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.brand {
+    font-weight: 700;
+    font-size: 18px;
+    color: #101828;
+    text-decoration: none;
+}
+
+.top-nav {
+    display: flex;
+    gap: 10px;
+}
+
+.top-nav a {
+    padding: 8px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #1f2937;
+    background: #eaecf0;
+    font-size: 14px;
+}
+
+.top-nav a.active {
+    background: #1769aa;
+    color: #ffffff;
+}
+
+.container {
+    max-width: 900px;
+    margin: 32px auto;
+    padding: 0 20px 40px;
+}

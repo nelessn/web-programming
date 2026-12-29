@@ -1,0 +1,36 @@
+@base = http://localhost:3000
+
+### Health check
+GET {{base}}/health
+
+### List all sensors (array)
+GET {{base}}/api/sensors
+
+### Filter & sort
+GET {{base}}/api/sensors?status=active&location=Львів
+GET {{base}}/api/sensors?minBattery=20&maxBattery=80&sort=batteryLevel&order=asc
+
+### Paginated list
+GET {{base}}/api/sensors?page=2&limit=10
+
+### Advanced search with $facet
+GET {{base}}/api/sensors/search?location=Львів&minNoise=40&page=1&limit=5
+
+### Statistics
+GET {{base}}/api/sensors/statistics/summary
+GET {{base}}/api/sensors/statistics/by-location
+GET {{base}}/api/sensors/statistics/by-status
+GET {{base}}/api/sensors/statistics/low-battery
+GET {{base}}/api/sensors/statistics/top-noise?limit=5
+
+### Create sensor
+POST {{base}}/api/sensors
+Content-Type: application/json
+
+{
+    "name": "Demo-test",
+    "location": "Львів",
+    "district": "Галицький",
+    "batteryLevel": 50,
+    "noiseLevel": 45
+}

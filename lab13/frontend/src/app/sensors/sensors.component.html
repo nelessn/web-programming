@@ -1,0 +1,157 @@
+<main class="page">
+    <header class="page-header">
+        <div>
+            <h1>Акустична варта</h1>
+            <p class="subtitle">Управління датчиками шуму (Angular 21 + Express + MongoDB Atlas)</p>
+        </div>
+        <button type="button" class="btn secondary" (click)="refreshAll()">Оновити</button>
+    </header>
+
+    @if (error()) {
+        <div class="alert-error">{{ error() }}</div>
+    }
+
+    @if (summary(); as stats) {
+        <section class="stats-grid">
+            <article class="stat-card">
+                <span>Усього датчиків</span>
+                <strong>{{ stats.total }}</strong>
+            </article>
+            <article class="stat-card">
+                <span>Активні</span>
+                <strong>{{ stats.active }}</strong>
+            </article>
+            <article class="stat-card">
+                <span>Неактивні</span>
+                <strong>{{ stats.inactive }}</strong>
+            </article>
+            <article class="stat-card warning">
+                <span>Низький заряд (&lt;20%)</span>
+                <strong>{{ stats.lowBattery }}</strong>
+            </article>
+            <article class="stat-card">
+                <span>Середній шум</span>
+                <strong>{{ stats.avgNoise !== null ? (stats.avgNoise | number:'1.0-1') + ' дБ' : '—' }}</strong>
+            </article>
+            <article class="stat-card">
+                <span>Макс. шум</span>
+                <strong>{{ stats.maxNoise !== null ? stats.maxNoise + ' дБ' : '—' }}</strong>
+            </article>
+        </section>
+    }
+
+    <section class="panel">
+        <h2>{{ editingId() ? 'Редагувати датчик' : 'Додати датчик' }}</h2>
+        <form #sensorForm="ngForm" (ngSubmit)="submitForm(sensorForm)" class="sensor-form" novalidate>
+            <label>
+                Назва *
+                <input type="text" name="name" [(ngModel)]="form.name" required maxlength="100" placeholder="Demo-13">
+            </label>
+            <label>
+                Місто *
+                <input type="text" name="location" [(ngModel)]="form.location" required maxlength="100" placeholder="Львів">
+            </label>
+            <label>
+                Район
+                <input type="text" name="district" [(ngModel)]="form.district" maxlength="100" placeholder="Центральний">
+            </label>
+            <label>
+                Статус *
+                <select name="status" [(ngModel)]="form.status" required>
+                    <option value="active">active</option>
+                    <option value="inactive">inactive</option>
+                    <option value="maintenance">maintenance</option>
+                </select>
+            </label>
+            <label>
+                Заряд (0–100%) *
+                <input type="number" name="batteryLevel" [(ngModel)]="form.batteryLevel" required min="0" max="100">
+            </label>
+            <label>
+                Шум (0–140 дБ) *
+                <input type="number" name="noiseLevel" [(ngModel)]="form.noiseLevel" required min="0" max="140">
+            </label>
+            <label class="checkbox-field">
+                <input type="checkbox" name="isOnline" [(ngModel)]="form.isOnline">
+                Онлайн
+            </label>
+
+            <div class="form-actions">
+                <button type="submit" class="btn primary" [disabled]="sensorForm.invalid">
+                    {{ editingId() ? 'Зберегти зміни' : 'Створити' }}
+                </button>
+                @if (editingId()) {
+                    <button type="button" class="btn secondary" (click)="cancelEdit()">Скасувати</button>
+                }
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="filter-bar">
+            <input type="text" [(ngModel)]="searchQuery" placeholder="Пошук за назвою або містом">
+            <select [(ngModel)]="statusFilter">
+                <option value="">Усі статуси</option>
+                <option value="active">active</option>
+                <option value="inactive">inactive</option>
+                <option value="maintenance">maintenance</option>
+            </select>
+            <select [(ngModel)]="sortField">
+                <option value="createdAt">За датою</option>
+                <option value="batteryLevel">За зарядом</option>
+                <option value="noiseLevel">За шумом</option>
+                <option value="name">За назвою</option>
+            </select>
+            <select [(ngModel)]="sortOrder">
+                <option value="desc">Спадання</option>
+                <option value="asc">Зростання</option>
+            </select>
+            <button type="button" class="btn primary" (click)="applyFilters()">Знайти</button>
+            <button type="button" class="btn secondary" (click)="resetFilters()">Скинути</button>
+        </div>
+
+        <p class="count-info">Знайдено записів: <strong>{{ totalFound() }}</strong> (показано до 100)</p>
+
+        @if (loading()) {
+            <p>Завантаження...</p>
+        } @else {
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Назва</th>
+                            <th>Місто</th>
+                            <th>Район</th>
+                            <th>Статус</th>
+                            <th>Заряд</th>
+                            <th>Шум</th>
+                            <th>Зв'язок</th>
+                            <th>Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (sensor of sensors(); track sensor._id) {
+                            <tr>
+                                <td>{{ sensor.name }}</td>
+                                <td>{{ sensor.location }}</td>
+                                <td>{{ sensor.district || '—' }}</td>
+                                <td><span class="badge" [class]="sensor.status">{{ sensor.status }}</span></td>
+                                <td [class.low]="sensor.batteryLevel < 20">{{ sensor.batteryLevel }}%</td>
+                                <td>{{ sensor.noiseLevel }} дБ</td>
+                                <td>{{ sensor.isOnline ? 'Онлайн' : 'Офлайн' }}</td>
+                                <td class="row-actions">
+                                    <button type="button" class="btn small secondary" (click)="startEdit(sensor)">Змінити</button>
+                                    <button type="button" class="btn small danger" (click)="deleteSensor(sensor)">Видалити</button>
+                                </td>
+                            </tr>
+                        } @empty {
+                            <tr>
+                                <td colspan="8" class="empty">Записів не знайдено</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</main>

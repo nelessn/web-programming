@@ -1,0 +1,19 @@
+.not-found {
+    background: #ffffff;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    padding: 36px;
+    text-align: center;
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: 48px;
+}
+
+a {
+    display: inline-block;
+    margin-top: 12px;
+    color: #1769aa;
+    text-decoration: none;
+}

@@ -1,0 +1,25 @@
+<h1>Налаштування</h1>
+<p class="subtitle">Параметри порогів сповіщень та оновлення</p>
+
+<form class="settings-form" (ngSubmit)="save()">
+    <label>
+        Поріг попередження (дБ)
+        <input type="number" [(ngModel)]="warningThresholdDb" name="warningThresholdDb" required>
+    </label>
+
+    <label>
+        Критичний поріг (дБ)
+        <input type="number" [(ngModel)]="criticalThresholdDb" name="criticalThresholdDb" required>
+    </label>
+
+    <label>
+        Інтервал оновлення (сек)
+        <input type="number" [(ngModel)]="autoRefreshSec" name="autoRefreshSec" required>
+    </label>
+
+    <button type="submit">Зберегти</button>
+
+    @if (saved()) {
+        <p class="saved-msg">Налаштування збережено.</p>
+    }
+</form>
